@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WalletStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum LedgerEntryType {
+  TOPUP
+  PAYMENT
+  TRANSFER_DEBIT
+  TRANSFER_CREDIT
+}
+
+model Wallet {
+  id       String       @id @default(uuid()) @db.Uuid
+  ownerId  String
+  currency String       @db.VarChar(3)
+  balance  Decimal      @default(0.00) @db.Decimal(30, 2)
+  status   WalletStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ledgerEntries LedgerEntry[]
+
+  @@unique([ownerId, currency])
+  @@index([ownerId])
+  @@index([currency])
+  @@index([status])
+}
+
+model LedgerEntry {
+  id             String          @id @default(uuid()) @db.Uuid
+  walletId       String          @db.Uuid
+  wallet         Wallet          @relation(fields: [walletId], references: [id])
+  type           LedgerEntryType
+  amount         Decimal         @db.Decimal(30, 2)
+  currency       String          @db.VarChar(3)
+  balanceBefore  Decimal         @db.Decimal(30, 2)
+  balanceAfter   Decimal         @db.Decimal(30, 2)
+  referenceId    String?
+  idempotencyKey String?         @unique
+  metadata       Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([walletId])
+  @@index([referenceId])
+  @@index([currency])
+  @@index([createdAt])
+}
+
+model IdempotencyKey {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String   @unique
+  operation String
+  response  Json
+
+  createdAt DateTime @default(now())
+}

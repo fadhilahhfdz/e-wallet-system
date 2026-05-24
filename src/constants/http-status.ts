@@ -1,0 +1,16 @@
+/**
+ * ------------------------------------------------------------------
+ * HTTP STATUS
+ * ------------------------------------------------------------------
+ * Common HTTP status codes used across the API.
+ */
+
+export const HttpStatus = {
+  OK: 200,
+  CREATED: 201,
+  BAD_REQUEST: 400,
+  NOT_FOUND: 404,
+  CONFLICT: 409,
+  UNPROCESSABLE_ENTITY: 422,
+  INTERNAL_SERVER_ERROR: 500,
+} as const;

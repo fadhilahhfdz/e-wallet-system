@@ -1,0 +1,13 @@
+import { NextFunction, Request, Response } from "express";
+
+/**
+ * Wraps async route handlers and forwards errors to Express middleware.
+ */
+
+export const catchAsync = (
+  fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>,
+) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+};
